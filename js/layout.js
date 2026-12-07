@@ -42,9 +42,9 @@ function scrollInputToStart(t) {
   ) {
     t.scrollLeft = 0;
     t.scrollTop = 0;
-    try {
-      t.setSelectionRange(0, 0);
-    } catch (e) {}
+    // try {
+    //   t.setSelectionRange(0, 0);
+    // } catch (e) {}
   }
 }
 

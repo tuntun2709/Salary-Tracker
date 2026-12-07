@@ -114,8 +114,15 @@ function bindCommentsEvents() {
   $('#cg').addEventListener('input', onCommentCellInput);
 }
 
+/** Number of columns in the grid (a first row added to an empty grid gets 2 columns). */
+const commentColumnCount = () => (commentGrid.length ? commentGrid[0].length : 2);
+
 /** Remember a cell as the selection, clamped to the grid. */
 function selectCommentCell(row, column) {
+  if (!commentGrid.length) {
+    commentSelection = null; // nothing left to select
+    return;
+  }
   commentSelection = {
     r: Math.max(0, Math.min(row, commentGrid.length - 1)),
     c: Math.max(0, Math.min(column, commentGrid[0].length - 1)),

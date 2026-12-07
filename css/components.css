@@ -184,6 +184,13 @@ dialog::backdrop {
   outline: 2px solid var(--ac);
   outline-offset: -2px;
 }
+#cg td.empty {
+  color: var(--mut);
+  background: transparent;
+  font-weight: 400;
+  font-style: italic;
+  text-align: center;
+}
 #sum th, #sum td:not(:nth-child(2)) {
   text-align: center;
 }

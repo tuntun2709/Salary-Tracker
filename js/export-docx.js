@@ -223,8 +223,9 @@ function buildDocumentXml() {
     '<w:p><w:r><w:br/></w:r></w:p>',
     buildSummaryTable(),
     paragraphXml(runXml('*Rate: ') + runXml(rate) + runXml('k/tiếng\n'), 'right'),
-    paragraphXml(runXml('NHẬN XÉT:', { bold: true, size: LABEL_SIZE })),
-    buildCommentsTable(),
+    (commentGrid.length // comments section only when the grid has rows
+    ? [paragraphXml(runXml('NHẬN XÉT:', { bold: true, size: LABEL_SIZE })), buildCommentsTable()]
+    : []),
   ].join('');
   // A4 landscape, 1" margins, page numbers start at 0 so page 2 shows "1"; no footer on page 1.
   const section =

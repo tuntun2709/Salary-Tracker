@@ -118,47 +118,49 @@ async function exportXlsx() {
       w: 1,
       bd: 1,
     });
-    const cr = L + 2;
-    ws.getCell('A' + cr).value = 'NHẬN XÉT:';
-    F('A' + cr, {
-      b: 1,
-    });
-    const nx = commentGrid[0].length - 1,
-      sp =
-        nx <= 3
-          ? Array.from(
-              {
-                length: nx,
-              },
-              (_, k) => Math.floor(3 / nx) + (k < 3 % nx ? 1 : 0),
-            )
-          : Array(nx).fill(1);
-    let cc = 3;
-    const pos = [[1, 2]];
-    sp.forEach((z) => {
-      pos.push([cc, cc + z - 1]);
-      cc += z;
-    });
-    for (let k = 6; k < cc; k++) ws.getColumn(k).width = 15;
-    commentGrid.forEach((row, i) =>
-      row.forEach((v, j) => {
-        const r = cr + 1 + i,
-          [a, b] = pos[j],
-          cell = ws.getCell(r, a);
-        cell.value = stripInvalidXmlChars(v);
-        F(cell.address, {
-          b: j == 0,
-          h: j == 0 ? 'center' : 'left',
-          w: 1,
-          bd: 1,
-        });
-        if (b > a) {
-          for (let k = a + 1; k <= b; k++) ws.getCell(r, k).border = BA;
-          ws.mergeCells(r, a, r, b);
-        }
-        H(r, a);
-      }),
-    );
+    if (commentGrid.length) {
+      const cr = L + 2;
+      ws.getCell('A' + cr).value = 'NHẬN XÉT:';
+      F('A' + cr, {
+        b: 1,
+      });
+      const nx = commentGrid[0].length - 1,
+        sp =
+          nx <= 3
+            ? Array.from(
+                {
+                  length: nx,
+                },
+                (_, k) => Math.floor(3 / nx) + (k < 3 % nx ? 1 : 0),
+              )
+            : Array(nx).fill(1);
+      let cc = 3;
+      const pos = [[1, 2]];
+      sp.forEach((z) => {
+        pos.push([cc, cc + z - 1]);
+        cc += z;
+      });
+      for (let k = 6; k < cc; k++) ws.getColumn(k).width = 15;
+      commentGrid.forEach((row, i) =>
+        row.forEach((v, j) => {
+          const r = cr + 1 + i,
+            [a, b] = pos[j],
+            cell = ws.getCell(r, a);
+          cell.value = stripInvalidXmlChars(v);
+          F(cell.address, {
+            b: j == 0,
+            h: j == 0 ? 'center' : 'left',
+            w: 1,
+            bd: 1,
+          });
+          if (b > a) {
+            for (let k = a + 1; k <= b; k++) ws.getCell(r, k).border = BA;
+            ws.mergeCells(r, a, r, b);
+          }
+          H(r, a);
+        }),
+      );
+    }
     const fn = `${$('#nm').value || 'summary'}_${padZero(viewDate.getMonth() + 1)}-${viewDate.getFullYear()}.xlsx`;
     downloadBlob(
       new Blob([await wb.xlsx.writeBuffer()], {

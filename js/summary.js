@@ -93,9 +93,10 @@ function onSummaryCellEdited(e) {
   if (c == 2) {
     r.time = v;
     r.wage = formatWage(parseFloat(v) || 0);
+    td.parentNode.cells[3].textContent = r.wage;
   }
   hasUnsavedChanges = true;
-  renderSummary();
+  $('#tot').textContent = calculateTotalSalary().toLocaleString('en-US');
 }
 
 /**

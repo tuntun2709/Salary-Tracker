@@ -7,6 +7,10 @@
  */
 function renderCommentGrid() {
   if (commentSelection) selectCommentCell(commentSelection.r, commentSelection.c);
+  if (!commentGrid.length) {
+  $('#cg').innerHTML = '<tr><td class="empty">No comments. Press + Row to add one.</td></tr>';
+  return;
+}
   $('#cg').innerHTML = commentGrid
     .map(
       (r) => '<tr>' + r.map((v) => `<td contenteditable>${escapeHtml(v)}</td>`).join('') + '</tr>',
@@ -26,15 +30,16 @@ const selectedGridRow = () => (commentSelection ? commentSelection.r : commentGr
  * @returns {number}
  */
 const selectedGridColumn = () =>
-  commentSelection ? commentSelection.c : commentGrid[0].length - 1;
+  commentSelection ? commentSelection.c : commentColumnCount() - 1;
 
 /**
  * Handles the "click" event of #ar.
  */
 function onAddCommentRowClick() {
   const newRow = selectedGridRow() + 1;
-  commentGrid.splice(selectedGridRow() + 1, 0, Array(commentGrid[0].length).fill(''));
-  selectCommentCell(newRow, selectedGridColumn());
+  const column = commentGrid.length ? selectedGridColumn() : 0;
+  commentGrid.splice(newRow, 0, Array(commentColumnCount()).fill(''));
+  selectCommentCell(newRow, column);
   hasUnsavedChanges = true;
   renderCommentGrid();
 }
@@ -43,7 +48,7 @@ function onAddCommentRowClick() {
  * Handles the "click" event of #dr.
  */
 function onDeleteCommentRowClick() {
-  if (commentGrid.length > 1) {
+  if (commentGrid.length > 0) {
     const row = selectedGridRow();
     const column = selectedGridColumn();
     commentGrid.splice(selectedGridRow(), 1);
@@ -57,6 +62,7 @@ function onDeleteCommentRowClick() {
  * Handles the "click" event of #ac.
  */
 function onAddCommentColumnClick() {
+  if (!commentGrid.length) return;
   const newColumn = selectedGridColumn() + 1;
   commentGrid.forEach((r) => r.splice(selectedGridColumn() + 1, 0, ''));
   selectCommentCell(selectedGridRow(), newColumn);
@@ -68,7 +74,7 @@ function onAddCommentColumnClick() {
  * Handles the "click" event of #dc.
  */
 function onDeleteCommentColumnClick() {
-  if (commentGrid[0].length > 1) {
+  if (commentGrid.length && commentGrid[0].length > 1) {
     const row = selectedGridRow();
     const column = selectedGridColumn();
     commentGrid.forEach((r) => r.splice(selectedGridColumn(), 1));

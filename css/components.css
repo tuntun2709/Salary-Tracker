@@ -1,0 +1,189 @@
+/* Tables, calendar, comments grid, schedule, sessions dialog. */
+
+.tbl {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--bd);
+  border-radius: 10px;
+  background: var(--card);
+  scrollbar-width: thin;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--in);
+  color: var(--mut);
+  font-weight: 600;
+  font-size: 0.85em;
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--bd);
+}
+td {
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--bd);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+/* tr.sel td {
+  background: transparent;
+  color: inherit;
+  box-shadow:
+    inset 0 2px 0 var(--ac),
+    inset 0 -2px 0 var(--ac);
+}
+tr.sel td:first-child {
+  box-shadow:
+    inset 2px 0 0 var(--ac),
+    inset 0 2px 0 var(--ac),
+    inset 0 -2px 0 var(--ac);
+}
+tr.sel td:last-child {
+  box-shadow:
+    inset -2px 0 0 var(--ac),
+    inset 0 2px 0 var(--ac),
+    inset 0 -2px 0 var(--ac);
+} */
+td[contenteditable]:focus {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+td input:not([type="checkbox"]) {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0.15rem 0.25rem;
+}
+input[type="checkbox"] {
+  accent-color: var(--ac);
+  width: 1.1rem;
+  height: 1.1rem;
+  padding: 0;
+}
+#sch {
+  table-layout: auto;
+}
+#sch td,
+#sch th {
+  text-align: center;
+  padding: 0.45rem 0.3rem;
+}
+#sch td:last-child {
+  white-space: nowrap;
+}
+#sch input[type="time"] {
+  width: 4.6rem;
+  font-size: 0.85rem;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--bd);
+  background: var(--in);
+}
+input[type="time"]::-webkit-calendar-picker-indicator {
+  display: none;
+}
+#tot {
+  min-width: 9ch;
+  text-align: right;
+  background: var(--in);
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  padding: 0.4rem 0.6rem;
+  font-weight: 700;
+}
+#calbox {
+  padding: 0.6rem;
+}
+#cnav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+}
+#cnav b {
+  min-width: 10rem;
+  text-align: center;
+  font-size: 1.05rem;
+}
+#cal {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: auto repeat(6, 1fr);
+  gap: 0.2rem;
+}
+#cal div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 9px;
+  min-height: 0;
+}
+#cal div:hover {
+  background: var(--hv);
+}
+#cal .h {
+  color: var(--mut);
+  cursor: default;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+#cal .h:hover {
+  background: none;
+}
+#cal .we {
+  color: var(--dg);
+}
+.g {
+  background: #16a34a !important;
+  color: #fff !important;
+}
+.t {
+  background: #0e8a8a !important;
+  color: #fff !important;
+}
+.b {
+  background: #2563eb !important;
+  color: #fff !important;
+}
+#cal .sel {
+  outline: 2px solid var(--fg);
+  outline-offset: -2px;
+}
+dialog {
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 1rem;
+  background: var(--card);
+  color: var(--fg);
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+#cg td {
+  white-space: pre-wrap;
+  vertical-align: top;
+  min-height: 2rem;
+  border: 1px solid var(--bd);
+}
+#cg td:first-child {
+  background: var(--in);
+  font-weight: 600;
+  width: 7.5rem;
+}
+#cg td.selected {
+  outline: 2px solid var(--ac);
+  outline-offset: -2px;
+}
+#sum th, #sum td:not(:nth-child(2)) {
+  text-align: center;
+}

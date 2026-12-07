@@ -1,0 +1,65 @@
+/* Page grid: the three columns, cards and rows. Includes the narrow-screen fallback. */
+
+#app {
+  height: 100vh;
+  display: grid;
+  gap: 0.9rem;
+  padding: 0.9rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) clamp(300px, 24vw, 400px);
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-height: 0;
+  min-width: 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  padding: 0.8rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-height: 0;
+  min-width: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.fx {
+  flex: 1;
+}
+.f2 {
+  flex: 2;
+}
+.eq button {
+  flex: 1;
+}
+.lb2 {
+  width: 3.2rem;
+  flex: none;
+  color: var(--mut);
+}
+.fx,
+.f2 {
+  min-height: 0;
+}
+@media (max-width: 900px) {
+  html,
+  body {
+    overflow: auto;
+  }
+  #app {
+    height: auto;
+    grid-template-columns: 1fr;
+  }
+  .card {
+    min-height: 340px;
+  }
+}

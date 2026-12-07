@@ -1,0 +1,131 @@
+/**
+ * @file Editable comments grid (add/remove rows and columns).
+ */
+
+/**
+ * Render the editable comments table.
+ */
+function renderCommentGrid() {
+  if (commentSelection) selectCommentCell(commentSelection.r, commentSelection.c);
+  $('#cg').innerHTML = commentGrid
+    .map(
+      (r) => '<tr>' + r.map((v) => `<td contenteditable>${escapeHtml(v)}</td>`).join('') + '</tr>',
+    )
+    .join('');
+  highlightSelectedCommentCell();
+}
+
+/**
+ * Row the row buttons act on: the last focused cell's row, or the last row.
+ * @returns {number}
+ */
+const selectedGridRow = () => (commentSelection ? commentSelection.r : commentGrid.length - 1);
+
+/**
+ * Column the column buttons act on: the last focused cell's column, or the last column.
+ * @returns {number}
+ */
+const selectedGridColumn = () =>
+  commentSelection ? commentSelection.c : commentGrid[0].length - 1;
+
+/**
+ * Handles the "click" event of #ar.
+ */
+function onAddCommentRowClick() {
+  const newRow = selectedGridRow() + 1;
+  commentGrid.splice(selectedGridRow() + 1, 0, Array(commentGrid[0].length).fill(''));
+  selectCommentCell(newRow, selectedGridColumn());
+  hasUnsavedChanges = true;
+  renderCommentGrid();
+}
+
+/**
+ * Handles the "click" event of #dr.
+ */
+function onDeleteCommentRowClick() {
+  if (commentGrid.length > 1) {
+    const row = selectedGridRow();
+    const column = selectedGridColumn();
+    commentGrid.splice(selectedGridRow(), 1);
+    selectCommentCell(row, column);
+    hasUnsavedChanges = true;
+    renderCommentGrid();
+  }
+}
+
+/**
+ * Handles the "click" event of #ac.
+ */
+function onAddCommentColumnClick() {
+  const newColumn = selectedGridColumn() + 1;
+  commentGrid.forEach((r) => r.splice(selectedGridColumn() + 1, 0, ''));
+  selectCommentCell(selectedGridRow(), newColumn);
+  hasUnsavedChanges = true;
+  renderCommentGrid();
+}
+
+/**
+ * Handles the "click" event of #dc.
+ */
+function onDeleteCommentColumnClick() {
+  if (commentGrid[0].length > 1) {
+    const row = selectedGridRow();
+    const column = selectedGridColumn();
+    commentGrid.forEach((r) => r.splice(selectedGridColumn(), 1));
+    selectCommentCell(row, column);
+    hasUnsavedChanges = true;
+    renderCommentGrid();
+  }
+}
+
+/**
+ * Handles the "focusin" event of #cg.
+ */
+function onCommentCellFocus(e) {
+  const td = e.target.closest('td');
+  if (td)
+    commentSelection = {
+      r: td.parentNode.rowIndex,
+      c: td.cellIndex,
+    };
+    highlightSelectedCommentCell();
+}
+
+/**
+ * Handles the "input" event of #cg.
+ */
+function onCommentCellInput(e) {
+  const td = e.target.closest('td');
+  if (td) {
+    commentGrid[td.parentNode.rowIndex][td.cellIndex] = String(td.innerText ?? td.textContent);
+    hasUnsavedChanges = true;
+  }
+}
+
+/**
+ * Attach the DOM event listeners owned by this module. Called once from main.js.
+ */
+function bindCommentsEvents() {
+  $('#ar').onclick = onAddCommentRowClick;
+  $('#dr').onclick = onDeleteCommentRowClick;
+  $('#ac').onclick = onAddCommentColumnClick;
+  $('#dc').onclick = onDeleteCommentColumnClick;
+  $('#cg').addEventListener('focusin', onCommentCellFocus);
+  $('#cg').addEventListener('input', onCommentCellInput);
+}
+
+/** Remember a cell as the selection, clamped to the grid. */
+function selectCommentCell(row, column) {
+  commentSelection = {
+    r: Math.max(0, Math.min(row, commentGrid.length - 1)),
+    c: Math.max(0, Math.min(column, commentGrid[0].length - 1)),
+  };
+}
+
+/** Mark the selected cell with the "selected" class (and unmark the previous one). */
+function highlightSelectedCommentCell() {
+  document.querySelectorAll('#cg td.selected').forEach((td) => td.classList.remove('selected'));
+  if (!commentSelection) return;
+  const td = $('#cg').rows[commentSelection.r]?.cells[commentSelection.c];
+  if (td) td.classList.add('selected');
+}

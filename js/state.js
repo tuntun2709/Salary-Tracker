@@ -81,3 +81,9 @@ let commentGrid = createDefaultCommentGrid();
  * Last focused comments cell {r, c}; row/column buttons act relative to it.
  */
 let commentSelection = null;
+
+/**
+ * True when the profile has students: the summary table then has a Student column
+ * (updated on load and when Save Configs is pressed).
+ */
+let studentColumnEnabled = false;

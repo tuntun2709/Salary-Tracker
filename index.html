@@ -12,7 +12,7 @@
     <div id="app">
       <!-- LEFT COLUMN: history import, calendar, history of the selected date -->
 <div class="col">
-        <div class="card">
+        <div class="card compact">
           <div class="row">
             <button id="imp">Import History</button>
             <input id="fn" readonly placeholder="No file selected" style="flex: 1" />
@@ -38,7 +38,7 @@
       </div>
       <!-- MIDDLE COLUMN: totals and rate, summary table, comments grid, exports -->
 <div class="col">
-        <div class="card">
+        <div class="card compact">
           <div class="row eq">
             <button id="ad">Add Date</button>
             <button id="dd" class="d">Delete Date</button>
@@ -54,6 +54,13 @@
           </div>
         </div>
         <div class="card f2">
+          <div class="row">
+            <h3 style="flex: 1">Summary</h3>
+            <label class="row" style="cursor: pointer">
+              <input type="checkbox" id="tmr" checked />
+              Show start - end time
+            </label>
+          </div>
           <div class="tbl"><table id="sum"></table></div>
         </div>
         <div class="card f2" style="min-height: 13rem; overflow: hidden">
@@ -66,7 +73,7 @@
           </div>
           <div class="tbl"><table id="cg"></table></div>
         </div>
-        <div class="card">
+        <div class="card compact">
           <div class="row eq">
             <button id="xd" class="p">EXPORT DOCX</button>
             <button id="xx" class="p">EXPORT EXCEL</button>
@@ -88,15 +95,24 @@
             <select id="prof" style="flex: 1"></select>
             <button id="dp" class="d">Delete</button>
           </div>
-          <div class="row">
-            <span class="lb2">Name</span>
-            <input id="nm" style="flex: 1" />
-          </div>
-          <div class="row">
-            <span class="lb2">Grade</span>
-            <input id="gr" style="width: calc(4ch + 1.4rem)" />
-            <span style="margin-left: 0.4rem; color: var(--mut)">School</span>
-            <input id="sc" style="flex: 1" />
+          <div class="student-info">
+            <div class="student-fields">
+              <label class="field">Name<input id="nm" /></label>
+              <div class="field-row">
+                <label class="field">Grade<input id="gr" /></label>
+                <label class="field">School<input id="sc" /></label>
+              </div>
+            </div>
+            <div class="student-options">
+              <span class="field-label">Students</span>
+              <div class="row eq">
+                <button id="sta" class="sm">Add</button>
+                <button id="std" class="sm d">Del</button>
+              </div>
+              <div class="student-list-box">
+                <div id="stl" class="student-list"></div>
+              </div>
+            </div>
           </div>
           <h3>Classes Information</h3>
           <label class="row" style="cursor: pointer">
@@ -108,7 +124,6 @@
             <input id="fc" inputmode="numeric" style="width: calc(3ch + 1.4rem); text-align: right" />
             <span style="color: var(--mut)">sites</span>
           </div>
-          
           <div class="row">
             <h3 style="flex: 1">Sites filter</h3>
             <button id="as" class="sm">Add</button>

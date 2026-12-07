@@ -33,14 +33,13 @@ td {
   overflow-wrap: anywhere;
   vertical-align: middle;
 }
+/* Selected table row: outlined, never filled */
 /* tr.sel td {
-  background: transparent;
-  color: inherit;
   box-shadow:
     inset 0 2px 0 var(--ac),
     inset 0 -2px 0 var(--ac);
-}
-tr.sel td:first-child {
+} */
+/* tr.sel td:first-child {
   box-shadow:
     inset 2px 0 0 var(--ac),
     inset 0 2px 0 var(--ac),
@@ -52,6 +51,13 @@ tr.sel td:last-child {
     inset 0 2px 0 var(--ac),
     inset 0 -2px 0 var(--ac);
 } */
+
+/* Centered headers (history, summary) and centered summary cells except the topic */
+#hist th,
+#sum th,
+#sum td:not([data-f='topic']) {
+  text-align: center;
+}
 td[contenteditable]:focus {
   outline: 2px solid var(--ac);
   outline-offset: -2px;
@@ -180,10 +186,7 @@ dialog::backdrop {
   font-weight: 600;
   width: 7.5rem;
 }
-#cg td.selected {
-  outline: 2px solid var(--ac);
-  outline-offset: -2px;
-}
+
 #cg td.empty {
   color: var(--mut);
   background: transparent;
@@ -191,6 +194,81 @@ dialog::backdrop {
   font-style: italic;
   text-align: center;
 }
-#sum th, #sum td:not(:nth-child(2)) {
-  text-align: center;
+
+/* Student information: name/grade/school on the left, student radio options on the right */
+.student-info {
+  display: grid;
+  grid-template-columns: 2fr 1fr; /* name/grade/school : students */
+  gap: 0.7rem;
+  align-items: stretch;
+}
+.student-fields,
+.student-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.field,
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  color: var(--mut);
+  font-size: 0.85em;
+}
+.field input {
+  width: 100%;
+  font-size: 1rem;
+  color: var(--fg);
+}
+/* Grade and school share one line */
+.field-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.5rem;
+}
+
+/* Students: one row per student, like a small table */
+/* The box fills whatever height is left in the students column */
+.student-list-box {
+  position: relative;
+  flex: 1;
+  min-height: 3rem; /* smallest the list may get */
+}
+/* Absolutely positioned inside the box, so the number of rows never changes the height; extra rows scroll */
+.student-list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  overflow-y: auto;
+  padding: 0.3rem;
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  background: var(--in);
+}
+.student-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.student-row input[type='radio'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  padding: 0;
+  accent-color: var(--ac);
+}
+.student-name {
+  flex: 1;
+  min-width: 0;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.9rem;
+}
+
+#sta, #std {
+  padding: 0.085rem 0.6rem;
+  font-size: 0.65rem;
 }

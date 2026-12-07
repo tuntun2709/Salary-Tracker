@@ -28,6 +28,8 @@ const createDefaultProfile = () => ({
   timeIntervals: Array(8).fill(''),
   commentGrid: null,
   showStartDate: true,
+  students: [], // names shown as radio options; non-empty enables the Student column
+  showTimeRange: true, // show (hh:mm - hh:mm) under the hours in the Time column
 });
 
 /**

@@ -102,6 +102,7 @@ function onRunClick() {
           topic: tp,
           time: profile.timeIntervals[k],
           wage: formatWage(profile.hours[k]),
+          student: getRowStudent(),
         });
         dateHighlights[d] = 'g';
       } else dateHighlights[d] = 't';

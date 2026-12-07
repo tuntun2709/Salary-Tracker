@@ -40,6 +40,9 @@ function loadProfile(n) {
     : createDefaultCommentGrid();
   renderCommentGrid();
   $('#sdt').checked = profile.showStartDate !== false;
+  $('#tmr').checked = profile.showTimeRange !== false;
+  renderStudentOptions(profile.students || []);
+  studentColumnEnabled = (profile.students || []).length > 0;
   renderAll();
   renderProfileList();
   scrollAllInputsToStart();
@@ -124,6 +127,8 @@ function readProfileForm() {
       r.map((v, j) => (j == 0 || (i == 0 && commentGrid[0][0] === '') ? v : '')),
     ),
     showStartDate: $('#sdt').checked,
+    students: readStudentOptions(),
+    showTimeRange: $('#tmr').checked,
   };
 }
 
@@ -173,6 +178,8 @@ function onSaveProfileClick() {
   store.profiles[n] = readProfileForm();
   profile = structuredClone(store.profiles[n]);
   profileName = n;
+  studentColumnEnabled = profile.students.length > 0; // the Student column follows the saved profile
+  renderSummary();
   saveStore();
   renderProfileList();
   alert('Profile saved successfully');
@@ -203,6 +210,8 @@ function onDeleteSiteClick() {
  * Attach the DOM event listeners owned by this module. Called once from main.js.
  */
 function bindProfileEvents() {
+  $('#sta').onclick = onAddStudentClick;
+  $('#std').onclick = onDeleteStudentClick;
   $('#prof').onchange = onProfileChange;
   $('#as').onclick = onAddSiteClick;
   $('#sites').onclick = onSiteRowClick;
@@ -210,4 +219,68 @@ function bindProfileEvents() {
   $('#sp').onclick = onSaveProfileClick;
   $('#dp').onclick = onDeleteProfileClick;
   $('#sd').onclick = onDeleteSiteClick;
+}
+
+/**
+ * HTML for one student row: a radio button (selection) and a text box (the name).
+ * @param {string} [name]
+ * @param {boolean} [checked] Whether the radio starts selected.
+ * @returns {string}
+ */
+function studentRowHtml(name = '', checked = false) {
+  return (
+    '<div class="student-row">' +
+    `<input type="radio" name="student"${checked ? ' checked' : ''}>` +
+    `<input class="student-name" value="${escapeHtml(name)}" placeholder="Name">` +
+    '</div>'
+  );
+}
+
+/**
+ * Render the student rows; the first one is selected.
+ * @param {string[]} names
+ */
+function renderStudentOptions(names) {
+  $('#stl').innerHTML = names.map((n, i) => studentRowHtml(n, i === 0)).join('');
+}
+
+/**
+ * Student names currently typed in the rows (blank rows are ignored).
+ * @returns {string[]}
+ */
+function readStudentOptions() {
+  return [...document.querySelectorAll('#stl .student-name')].map((i) => i.value.trim()).filter(Boolean);
+}
+
+/**
+ * Name in the selected student row ('' when there are no rows or the name is blank).
+ * @returns {string}
+ */
+function getSelectedStudent() {
+  const checked = $('#stl input[type=radio]:checked');
+  return checked ? checked.closest('.student-row').querySelector('.student-name').value.trim() : '';
+}
+
+/**
+ * Student to store on a new summary row ('' when the Student column is off).
+ * @returns {string}
+ */
+function getRowStudent() {
+  return studentColumnEnabled ? getSelectedStudent() : '';
+}
+
+/** Add a student row (radio + empty name box) and focus the name box. */
+function onAddStudentClick() {
+  const first = !$('#stl input[type=radio]:checked'); // the first row becomes the selection
+  $('#stl').insertAdjacentHTML('beforeend', studentRowHtml('', first));
+  $('#stl .student-row:last-child .student-name').focus();
+}
+
+/** Delete the selected student row; the first remaining row becomes the selection. */
+function onDeleteStudentClick() {
+  const checked = $('#stl input[type=radio]:checked');
+  if (!checked) return;
+  checked.closest('.student-row').remove();
+  const first = $('#stl input[type=radio]');
+  if (first) first.checked = true;
 }

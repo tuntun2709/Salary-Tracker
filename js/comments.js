@@ -6,17 +6,44 @@
  * Render the editable comments table.
  */
 function renderCommentGrid() {
-  if (commentSelection) selectCommentCell(commentSelection.r, commentSelection.c);
+  if (commentSelection) selectCommentCell(commentSelection.r, commentSelection.c); // keep inside the grid
   if (!commentGrid.length) {
-  $('#cg').innerHTML = '<tr><td class="empty">No comments. Press + Row to add one.</td></tr>';
-  return;
-}
+    $('#cg').innerHTML = '<tr><td class="empty">No comments. Press + Row to add one.</td></tr>';
+    return;
+  }
   $('#cg').innerHTML = commentGrid
     .map(
       (r) => '<tr>' + r.map((v) => `<td contenteditable>${escapeHtml(v)}</td>`).join('') + '</tr>',
     )
     .join('');
   highlightSelectedCommentCell();
+}
+
+/**
+ * Remember a cell as the selection, clamped to the grid, for the row/column buttons.
+ * @param {number} row
+ * @param {number} column
+ */
+/** Number of columns in the grid (a first row added to an empty grid gets 2 columns). */
+const commentColumnCount = () => (commentGrid.length ? commentGrid[0].length : 2);
+
+function selectCommentCell(row, column) {
+  if (!commentGrid.length) {
+    commentSelection = null; // nothing left to select
+    return;
+  }
+  commentSelection = {
+    r: Math.max(0, Math.min(row, commentGrid.length - 1)),
+    c: Math.max(0, Math.min(column, commentGrid[0].length - 1)),
+  };
+}
+
+/** Mark the selected cell with the "selected" class (and unmark the previous one). */
+function highlightSelectedCommentCell() {
+  document.querySelectorAll('#cg td.selected').forEach((td) => td.classList.remove('selected'));
+  if (!commentSelection) return;
+  const td = $('#cg').rows[commentSelection.r]?.cells[commentSelection.c];
+  if (td) td.classList.add('selected');
 }
 
 /**
@@ -51,8 +78,8 @@ function onDeleteCommentRowClick() {
   if (commentGrid.length > 0) {
     const row = selectedGridRow();
     const column = selectedGridColumn();
-    commentGrid.splice(selectedGridRow(), 1);
-    selectCommentCell(row, column);
+    commentGrid.splice(row, 1);
+    selectCommentCell(row, column); // the row below moved up into this index (clamped to the last row)
     hasUnsavedChanges = true;
     renderCommentGrid();
   }
@@ -64,7 +91,7 @@ function onDeleteCommentRowClick() {
 function onAddCommentColumnClick() {
   if (!commentGrid.length) return;
   const newColumn = selectedGridColumn() + 1;
-  commentGrid.forEach((r) => r.splice(selectedGridColumn() + 1, 0, ''));
+  commentGrid.forEach((r) => r.splice(newColumn, 0, ''));
   selectCommentCell(selectedGridRow(), newColumn);
   hasUnsavedChanges = true;
   renderCommentGrid();
@@ -77,8 +104,8 @@ function onDeleteCommentColumnClick() {
   if (commentGrid.length && commentGrid[0].length > 1) {
     const row = selectedGridRow();
     const column = selectedGridColumn();
-    commentGrid.forEach((r) => r.splice(selectedGridColumn(), 1));
-    selectCommentCell(row, column);
+    commentGrid.forEach((r) => r.splice(column, 1));
+    selectCommentCell(row, column); // the column to the right moved left into this index
     hasUnsavedChanges = true;
     renderCommentGrid();
   }
@@ -89,12 +116,10 @@ function onDeleteCommentColumnClick() {
  */
 function onCommentCellFocus(e) {
   const td = e.target.closest('td');
-  if (td)
-    commentSelection = {
-      r: td.parentNode.rowIndex,
-      c: td.cellIndex,
-    };
+  if (td) {
+    commentSelection = { r: td.parentNode.rowIndex, c: td.cellIndex };
     highlightSelectedCommentCell();
+  }
 }
 
 /**
@@ -118,27 +143,4 @@ function bindCommentsEvents() {
   $('#dc').onclick = onDeleteCommentColumnClick;
   $('#cg').addEventListener('focusin', onCommentCellFocus);
   $('#cg').addEventListener('input', onCommentCellInput);
-}
-
-/** Number of columns in the grid (a first row added to an empty grid gets 2 columns). */
-const commentColumnCount = () => (commentGrid.length ? commentGrid[0].length : 2);
-
-/** Remember a cell as the selection, clamped to the grid. */
-function selectCommentCell(row, column) {
-  if (!commentGrid.length) {
-    commentSelection = null; // nothing left to select
-    return;
-  }
-  commentSelection = {
-    r: Math.max(0, Math.min(row, commentGrid.length - 1)),
-    c: Math.max(0, Math.min(column, commentGrid[0].length - 1)),
-  };
-}
-
-/** Mark the selected cell with the "selected" class (and unmark the previous one). */
-function highlightSelectedCommentCell() {
-  document.querySelectorAll('#cg td.selected').forEach((td) => td.classList.remove('selected'));
-  if (!commentSelection) return;
-  const td = $('#cg').rows[commentSelection.r]?.cells[commentSelection.c];
-  if (td) td.classList.add('selected');
 }

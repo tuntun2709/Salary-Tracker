@@ -18,16 +18,25 @@ function measureTextWidth(t) {
 }
 
 /**
- * Size the Date/Time/Wage columns of the summary table (and the history Time column) to their content.
+ * Size the summary columns (date, student, time, wage) and the history Time column to their content.
  */
 function fitTableColumns() {
-  const pd = Math.ceil(parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.1) + 2,
-    c = $('#sum').querySelectorAll('col'),
-    h = $('#hist').querySelectorAll('col');
-  if (c.length == 4)
-    ['2026-10-10', 0, '(14:00 - 15:30)', '300,000 VND'].forEach((t, i) => {
-      if (t) c[i].style.width = measureTextWidth(t) + pd + 'px';
+  const pd = Math.ceil(parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.1) + 2;
+  const samples = {
+    date: '2026-10-10',
+    time: $('#tmr').checked ? '(14:00 - 15:30)' : '10.5 tiếng',
+    wage: '300,000 VND',
+    student: ['Student', ...summaryRows.map((r) => r.student || '')].reduce((a, b) =>
+      b.length > a.length ? b : a,
+    ),
+  };
+  $('#sum')
+    .querySelectorAll('col[data-f]')
+    .forEach((col) => {
+      const text = samples[col.dataset.f];
+      if (text) col.style.width = measureTextWidth(text) + pd + 'px';
     });
+  const h = $('#hist').querySelectorAll('col');
   if (h.length == 3) h[0].style.width = measureTextWidth('00:00:00') + pd + 'px';
 }
 
@@ -42,9 +51,6 @@ function scrollInputToStart(t) {
   ) {
     t.scrollLeft = 0;
     t.scrollTop = 0;
-    // try {
-    //   t.setSelectionRange(0, 0);
-    // } catch (e) {}
   }
 }
 

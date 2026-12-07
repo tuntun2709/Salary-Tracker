@@ -43,6 +43,15 @@ js/                   plain scripts sharing globals; load order matters (see ind
 ```
 Each module exposes a `bind<Name>Events()` function that `main.js` calls once.
 
+## Run locally
+Double-click `index.html`, or serve the folder (`python -m http.server`) and open http://localhost:8000.
+Libraries (PapaParse, JSZip, ExcelJS) are loaded from the jsDelivr CDN, so an internet connection is needed.
+
+## Deploy to GitHub Pages
+1. Create a **public** repository and upload the contents of this folder to its root.
+2. Settings -> Pages -> Source: *Deploy from a branch*, branch `main`, folder `/ (root)`.
+3. Open `https://<user>.github.io/<repo>/` after a minute or two.
+
 ## Notes
 - Data lives in the browser for that exact address. Use **Backup** before clearing browser data or moving the site.
 - The rate is in thousand VND per hour; wages are shown as e.g. `150,000 VND`.

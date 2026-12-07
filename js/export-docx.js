@@ -13,6 +13,8 @@ const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingm
 /** Column widths in twips (1/20 pt) for the tables of the document. */
 const INTRO_COLUMN_WIDTHS = [7790, 6157];
 const SUMMARY_COLUMN_WIDTHS = [896, 2563, 4932, 2392, 2392]; // STT, date, topic, time, wage
+/** Same table with the HS (student) column inserted after the date. */
+const SUMMARY_COLUMN_WIDTHS_WITH_STUDENT = [896, 2563, 1700, 3232, 2392, 2392];
 const SUMMARY_HEADERS = ['STT', 'Ngày', 'Chủ đề', 'Thời gian học', 'Thành tiền'];
 const COMMENTS_TABLE_WIDTH = 13958;
 const COMMENTS_LABEL_WIDTH = 6979;
@@ -143,12 +145,18 @@ function buildIntroTable() {
 
 /**
  * Summary table: shaded header, one row per class, and the monthly total row.
+ * Multi-student profiles get an extra "HS" column after the date.
  * @returns {string}
  */
 function buildSummaryTable() {
-  const widths = SUMMARY_COLUMN_WIDTHS;
+  const withStudent = studentColumnEnabled;
+  const widths = withStudent ? SUMMARY_COLUMN_WIDTHS_WITH_STUDENT : SUMMARY_COLUMN_WIDTHS;
+  const headers = withStudent
+    ? [...SUMMARY_HEADERS.slice(0, 2), 'HS', ...SUMMARY_HEADERS.slice(2)]
+    : SUMMARY_HEADERS;
+  const last = widths.length - 1; // the wage column
   const header = rowXml(
-    SUMMARY_HEADERS.map((title, i) =>
+    headers.map((title, i) =>
       cellXml({
         width: widths[i],
         shade: HEADER_SHADE,
@@ -160,29 +168,36 @@ function buildSummaryTable() {
     HEADER_ROW_HEIGHT,
   );
   const body = summaryRows.map((row, index) => {
-    const values = [String(index + 1), formatDMY(row.date), row.topic, row.time, row.wage];
+    const values = [
+      String(index + 1),
+      formatDMY(row.date),
+      ...(withStudent ? [row.student || ''] : []),
+      row.topic,
+      formatTimeForDisplay(row.time),
+      row.wage,
+    ];
     return rowXml(
       values.map((value, i) =>
         cellXml({
           width: widths[i],
           vAlign: 'center',
           align: 'center',
-          runs: runXml(value, { bold: i === 4 }),
+          runs: runXml(value, { bold: i === last }),
         }),
       ),
     );
   });
-  const labelWidth = widths.slice(0, 4).reduce((a, b) => a + b, 0);
+  const labelWidth = widths.slice(0, last).reduce((a, b) => a + b, 0);
   const total = rowXml([
     cellXml({
       width: labelWidth,
-      span: 4,
+      span: last,
       vAlign: 'center',
       align: 'center',
       runs: runXml(`TỔNG HỌC PHÍ THÁNG ${viewDate.getMonth() + 1}`, { bold: true }),
     }),
     cellXml({
-      width: widths[4],
+      width: widths[last],
       vAlign: 'center',
       align: 'center',
       runs: runXml(`${calculateTotalSalary().toLocaleString('en-US')} VND`, { bold: true }),
@@ -223,9 +238,9 @@ function buildDocumentXml() {
     '<w:p><w:r><w:br/></w:r></w:p>',
     buildSummaryTable(),
     paragraphXml(runXml('*Rate: ') + runXml(rate) + runXml('k/tiếng\n'), 'right'),
-    (commentGrid.length // comments section only when the grid has rows
-    ? [paragraphXml(runXml('NHẬN XÉT:', { bold: true, size: LABEL_SIZE })), buildCommentsTable()]
-    : []),
+    ...(commentGrid.length // comments section only when the grid has rows
+      ? [paragraphXml(runXml('NHẬN XÉT:', { bold: true, size: LABEL_SIZE })), buildCommentsTable()]
+      : []),
   ].join('');
   // A4 landscape, 1" margins, page numbers start at 0 so page 2 shows "1"; no footer on page 1.
   const section =

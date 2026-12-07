@@ -5,7 +5,7 @@
   display: grid;
   gap: 0.9rem;
   padding: 0.9rem;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) clamp(300px, 24vw, 400px);
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr) clamp(340px, 28vw, 440px);
 }
 .col {
   display: flex;
@@ -50,7 +50,7 @@
 .f2 {
   min-height: 0;
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   html,
   body {
     overflow: auto;
@@ -59,7 +59,13 @@
     height: auto;
     grid-template-columns: 1fr;
   }
-  .card {
+  .card:not(.compact) {
     min-height: 340px;
   }
+}
+
+/* Toolbar cards (import, add/delete date, export) only fit their content */
+.card.compact {
+  flex: none;
+  min-height: 0;
 }
